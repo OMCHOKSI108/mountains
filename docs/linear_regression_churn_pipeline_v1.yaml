@@ -1,0 +1,109 @@
+repository_summary:
+  total_models_found: 1
+  generated_by: "Senior ML Engineer & Codebase Auditor"
+
+models:
+  - model_name: "linear_regression_churn_pipeline_v1.joblib"
+    model_relative_path: "models/linear_regression_churn_pipeline_v1.joblib"
+    notebook_name: "linear_regression_churn_pipeline_v1.ipynb"
+    notebook_relative_path: "notebooks/LinearRegression/linear_regression_churn_pipeline_v1.ipynb"
+    description: |
+      Predicts customer churn (binary: Churn = 1 / Retain = 0) for the IBM Telco
+      Customer Churn dataset (blastchar/telco-customer-churn, 7,043 rows, 21 columns)
+      extracted from Kaggle. The saved pipeline is a scikit-learn Pipeline with a
+      ColumnTransformer preprocessing stage (median-imputed + standard-scaled numeric
+      features, most-frequent-imputed + one-hot-encoded categorical features) feeding a
+      RandomForestClassifier (n_estimators=300, max_depth=6, min_samples_split=5) tuned
+      via RandomizedSearchCV (15 iterations, 5-fold CV, scoring="roc_auc"). Despite the
+      filename, the estimator is a random forest, not a linear regression.
+    expected_input:
+      format: "pandas.DataFrame"
+      shape_or_columns:
+        - name: "gender"
+          dtype: "object"
+          example: "Female"
+        - name: "SeniorCitizen"
+          dtype: "int64"
+          example: "0"
+        - name: "Partner"
+          dtype: "object"
+          example: "Yes"
+        - name: "Dependents"
+          dtype: "object"
+          example: "No"
+        - name: "tenure"
+          dtype: "int64"
+          example: "1"
+        - name: "PhoneService"
+          dtype: "object"
+          example: "No"
+        - name: "MultipleLines"
+          dtype: "object"
+          example: "No phone service"
+        - name: "InternetService"
+          dtype: "object"
+          example: "DSL"
+        - name: "OnlineSecurity"
+          dtype: "object"
+          example: "No"
+        - name: "OnlineBackup"
+          dtype: "object"
+          example: "Yes"
+        - name: "DeviceProtection"
+          dtype: "object"
+          example: "No"
+        - name: "TechSupport"
+          dtype: "object"
+          example: "No"
+        - name: "StreamingTV"
+          dtype: "object"
+          example: "No"
+        - name: "StreamingMovies"
+          dtype: "object"
+          example: "No"
+        - name: "Contract"
+          dtype: "object"
+          example: "Month-to-month"
+        - name: "PaperlessBilling"
+          dtype: "object"
+          example: "Yes"
+        - name: "MonthlyCharges"
+          dtype: "float64"
+          example: "29.85"
+        - name: "TotalCharges"
+          dtype: "float64"
+          example: "29.85"
+    evaluation_metrics:
+      accuracy: 0.7963
+      roc_auc: 0.8410
+      classification_matrix:
+        confusion_matrix:
+          labels: ["0 (No churn)", "1 (Churn)"]
+          matrix:
+            - [954, 81]
+            - [206, 168]
+        classification_report: |4
+                          precision    recall  f1-score   support
+
+                       0       0.82      0.92      0.87      1035
+                       1       0.67      0.45      0.54       374
+
+                accuracy                           0.80      1409
+               macro avg       0.75      0.69      0.70      1409
+            weighted avg       0.78      0.80      0.78      1409
+    notes: >
+      Held-out test set = 20% stratified split with random_state=42 (1,409 rows); baseline
+      RandomForest ROC-AUC was 0.8107, tuned model 0.8410 (best params:
+      n_estimators=300, max_depth=6, min_samples_split=5, class_weight=None). The confusion
+      matrix was not printed in the notebook; it was recomputed by loading the artifact and
+      re-scoring the same deterministic test split, and it exactly reproduces the notebook's
+      per-class precision/recall/support. Accuracy is the exact value 1122/1409 = 0.7963
+      (report rounds to 0.80). Prediction threshold is hand-set at 0.5 in the notebook's
+      inference cell. customerID and PaymentMethod are dropped before training, and
+      TotalCharges is coerced with errors="coerce" (11 nulls, mostly tenure=0 rows) then
+      median-imputed. The notebook writes to "artifacts/churn_pipeline_v1.joblib", so the
+      deployed filename (linear_regression_churn_pipeline_v1.joblib) does not match the
+      notebook; the copy in notebooks/LinearRegression/artifacts/ is byte-identical
+      (md5 389f96741f1ed2489496100a315a965e) and was not counted as a separate model.
+      Artifact was pickled with scikit-learn 1.9.1; loading under 1.9.0 emits
+      InconsistentVersionWarning.
