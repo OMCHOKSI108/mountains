@@ -24,6 +24,10 @@ jobs:
         run: |
           pip install -r server/requirements.txt
 
+      - name: Install linting/tools
+        run: |
+          pip install ruff mypy pytest
+
       - name: Lint with ruff
         run: |
           ruff check server/ tests/
