@@ -1,0 +1,106 @@
+name: CI/CD - Test and Lint
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv and dependencies
+        run: |
+          pip install uv
+          uv sync --frozen
+
+      - name: Lint with ruff
+        run: |
+          uv run ruff check server/ tests/
+
+      - name: Type check with mypy
+        run: |
+          uv run mypy server/ --ignore-missing-imports
+
+      - name: Run unit tests
+        run: |
+          uv run pytest tests/ -v
+
+  build:
+    name: Verify Package
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install fastapi uvicorn scikit-learn joblib pandas pydantic pydantic-settings asyncpg pyyaml
+
+      - name: Verify model discovery
+        run: |
+          python -c "
+          from server.registry import registry
+          registry.discover()
+          entries = registry.all()
+          print(f'Models discovered: {len(entries)}')
+          for e in entries:
+              print(f'  - {e.key}: version={e.version}, features={len(e.feature_names())}')
+          assert len(entries) > 0, 'No models discovered'
+          "
+
+      - name: Verify schema building
+        run: |
+          python -c "
+          from server.schema_builder import build_input_schema, build_output_schema
+          schema_in = build_input_schema('linear_regression_churn_pipeline_v1', {})
+          schema_out = build_output_schema('linear_regression_churn_pipeline_v1', {})
+          print(f'Input schema: {schema_in}')
+          print(f'Output schema: {schema_out}')
+          assert schema_in is not None, 'Input schema should not be None'
+          assert schema_out is not None, 'Output schema should not be None'
+          "
+
+      - name: Verify prediction pipeline
+        run: |
+          python -c "
+          from server.registry import registry
+          from server.main import _run_predict
+          registry.discover()
+          entry = registry.get('LinearRegression/linear_regression_churn_pipeline_v1')
+          assert entry is not None
+          rows = [
+              {
+                  'gender': 'Female', 'SeniorCitizen': 0, 'Partner': 'Yes',
+                  'Dependents': 'No', 'tenure': 1, 'PhoneService': 'No',
+                  'MultipleLines': 'No phone service', 'InternetService': 'DSL',
+                  'OnlineSecurity': 'No', 'OnlineBackup': 'Yes',
+                  'DeviceProtection': 'No', 'TechSupport': 'No',
+                  'StreamingTV': 'No', 'StreamingMovies': 'No',
+                  'Contract': 'Month-to-month', 'PaperlessBilling': 'Yes',
+                  'MonthlyCharges': 29.85, 'TotalCharges': 29.85
+              }
+          ]
+          outputs, latency = _run_predict('LinearRegression/linear_regression_churn_pipeline_v1', rows)
+          assert len(outputs) == 1
+          assert 'prediction' in outputs[0]
+          assert 'probability' in outputs[0]
+          print(f'Prediction OK: {outputs[0]}')
+          "
