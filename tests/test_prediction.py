@@ -37,7 +37,7 @@ def test_single_prediction_returns_valid_response():
         }
     ]
 
-    outputs, latency_ms = _run_predict(
+    outputs, _latency_ms = _run_predict(
         "LinearRegression/linear_regression_churn_pipeline_v1", rows
     )
 
@@ -51,7 +51,7 @@ def test_single_prediction_returns_valid_response():
     assert output["prediction"] in (0, 1), f"Prediction should be 0 or 1, got {output['prediction']}"
     assert isinstance(output["probability"], float), "Probability should be float"
     assert 0.0 <= output["probability"] <= 1.0, "Probability should be between 0 and 1"
-    assert latency_ms > 0, "Latency should be positive"
+    assert _latency_ms > 0, "Latency should be positive"
 
 
 def test_batch_prediction_returns_valid_response_with_index():
@@ -105,9 +105,9 @@ def test_batch_prediction_returns_valid_response_with_index():
         },
     ]
 
-    # The _run_predict returns (outputs, latency_ms) where outputs don't have index.
+    # The _run_predict returns (outputs, _latency_ms) where outputs don't have index.
     # The index is added by the batch endpoint. Let's test what _run_predict actually returns.
-    results, latency_ms = _run_predict(
+    results, _latency_ms = _run_predict(
         "LinearRegression/linear_regression_churn_pipeline_v1", rows
     )
 
@@ -169,5 +169,5 @@ def test_coerce_input_with_partial_schema_omits_strict():
     body = {"gender": "Female", "SeniorCitizen": 0}
 
     # This should raise a ValidationError since not all required fields are provided
-    with pytest.raises(Exception):
+    with pytest.raises(Exception) as _exc_info:
         _coerce_input(entry, body)
