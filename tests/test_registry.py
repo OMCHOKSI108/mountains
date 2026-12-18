@@ -1,7 +1,6 @@
 """
 Registry tests — model auto-discovery, metadata, schema resolution.
 """
-import pytest
 
 from server.registry import registry
 

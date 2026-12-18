@@ -1,7 +1,6 @@
 """
 Schema builder tests — dynamic Pydantic model generation from YAML docs.
 """
-import pytest
 
 from server.registry import registry
 from server.schema_builder import build_input_schema, build_output_schema, _cache

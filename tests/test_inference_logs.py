@@ -2,7 +2,6 @@
 Inference logging tests — PostgreSQL log recording.
 Tests the synchronous behavior of db functions.
 """
-import pytest
 
 
 def test_fetch_logs_returns_list_when_pool_unavailable():

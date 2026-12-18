@@ -169,6 +169,5 @@ def test_coerce_input_with_partial_schema_omits_strict():
     body = {"gender": "Female", "SeniorCitizen": 0}
 
     # This should raise a ValidationError since not all required fields are provided
-    import pytest
     with pytest.raises(Exception):
         _coerce_input(entry, body)

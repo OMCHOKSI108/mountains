@@ -11,9 +11,8 @@ from typing import Any
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
 
-from server import db, registry as reg
+from server import db
 from server.registry import registry
 
 
