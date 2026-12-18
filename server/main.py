@@ -241,3 +241,4 @@ if __name__ == "__main__":
     import uvicorn
     from server.config import settings as _s
     uvicorn.run("server.main:app", host=_s.host, port=_s.port, reload=True)
+  # CI fix test
