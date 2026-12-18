@@ -49,7 +49,7 @@ if "page" not in st.session_state:
 if "active_model" not in st.session_state:
     st.session_state.active_model = None
 if "api_base" not in st.session_state:
-    st.session_state.api_base = "http://localhost:8000"
+    st.session_state.api_base = "http://localhost:8001"
 
 
 # ── Sidebar ────────────────────────────────────────────────────────────────────
@@ -67,7 +67,10 @@ with st.sidebar:
     # Quick server health check
     try:
         r = requests.get(f"{st.session_state.api_base}/health", timeout=2)
-        st.success("Server online") if r.status_code == 200 else st.warning("Server error")
+        if r.status_code == 200:
+            st.success("Server online")
+        else:
+            st.warning("Server error")
     except Exception:
         st.error("Server offline")
 
