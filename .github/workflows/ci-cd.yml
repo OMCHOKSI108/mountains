@@ -20,10 +20,9 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install uv and dependencies
+      - name: Install dependencies
         run: |
-          pip install uv
-          uv sync --frozen
+          pip install -r server/requirements.txt
 
       - name: Lint with ruff
         run: |
@@ -52,7 +51,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install fastapi uvicorn scikit-learn joblib pandas pydantic pydantic-settings asyncpg pyyaml
+          pip install -r server/requirements.txt
 
       - name: Verify model discovery
         run: |
