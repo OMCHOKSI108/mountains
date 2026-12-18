@@ -1,10 +1,9 @@
 """
 app.py — hey_ai Frontend Dashboard
-------------------------------------
 Entry point.  Run with:  streamlit run client/app.py
 
-Dashboard shows one card per registered model.
-Clicking a card loads the model-specific page from client/models/<name>.py.
+Dashboard shows model name boxes.
+Clicking a box opens the prediction page for that model.
 
 To add a new model:
   1. Create client/models/<model_name>.py with a render() function.
@@ -52,38 +51,16 @@ if "api_base" not in st.session_state:
     st.session_state.api_base = "http://localhost:8001"
 
 
-# ── Sidebar ────────────────────────────────────────────────────────────────────
-with st.sidebar:
-    st.title("🤖 hey_ai")
-    st.caption("Generalized ML Model Hub")
-    st.divider()
-    st.session_state.api_base = st.text_input(
-        "API Base URL", value=st.session_state.api_base
-    )
-    if st.button("🏠 Dashboard"):
-        st.session_state.page = "dashboard"
-        st.session_state.active_model = None
-    st.divider()
-    # Quick server health check
-    try:
-        r = requests.get(f"{st.session_state.api_base}/health", timeout=2)
-        if r.status_code == 200:
-            st.success("Server online")
-        else:
-            st.warning("Server error")
-    except Exception:
-        st.error("Server offline")
-
-
-# ── Dashboard ──────────────────────────────────────────────────────────────────
-def _render_dashboard():
+# ── Model boxes (replaces sidebar) ─────────────────────────────────────────────
+def _render_model_boxes():
     st.title("🤖 hey_ai Model Hub")
-    st.caption("Click a model card to open its prediction interface.")
+    st.caption("Click a model to open prediction interface")
     st.divider()
 
-    cols = st.columns(3, gap="large")
+    # Single row of model boxes
+    cols = st.columns(len(MODEL_REGISTRY), gap="large")
     for i, model in enumerate(MODEL_REGISTRY):
-        with cols[i % 3]:
+        with cols[i]:
             with st.container(border=True):
                 st.markdown(f"### {model['icon']} {model['display']}")
                 st.caption(model["description"])
@@ -93,6 +70,11 @@ def _render_dashboard():
                     st.session_state.page = "model"
                     st.session_state.active_model = model["module"]
                     st.rerun()
+
+
+# ── Dashboard ──────────────────────────────────────────────────────────────────
+def _render_dashboard():
+    _render_model_boxes()
 
 
 # ── Model page ─────────────────────────────────────────────────────────────────
@@ -109,6 +91,7 @@ def _render_model_page():
     except ModuleNotFoundError as e:
         st.error(f"Model page not found: {e}")
         st.session_state.page = "dashboard"
+        st.rerun()
 
 
 # ── Router ─────────────────────────────────────────────────────────────────────
