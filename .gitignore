@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+
+# Env — never commit secrets
+server/.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
