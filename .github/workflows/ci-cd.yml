@@ -26,15 +26,15 @@ jobs:
 
       - name: Lint with ruff
         run: |
-          uv run ruff check server/ tests/
+          ruff check server/ tests/
 
       - name: Type check with mypy
         run: |
-          uv run mypy server/ --ignore-missing-imports
+          python -m mypy server/ --ignore-missing-imports
 
       - name: Run unit tests
         run: |
-          uv run pytest tests/ -v
+          python -m pytest tests/ -v
 
   build:
     name: Verify Package
